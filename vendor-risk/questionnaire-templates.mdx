@@ -16,6 +16,7 @@ A library of reusable security questionnaires, each carrying a questionnaire typ
 - Supports four answer types — **text, yes/no, single-select, multi-select** — with per-option answer choices, customer-authored vendor guidance, and per-option numeric scores.
 - Nests **sub-questions** one level under a parent, shown to the vendor only when the parent's answer matches a condition, and evaluated with the parent's question and answer as context.
 - Sets the template's **evidence policy**: evidence required (default), answers sufficient (attestation), audited-reports sufficient, or answers or audit reports accepted — plus an optional cross-answer consistency check that runs after vendor submission.
+- Decides whether the review team may **answer for the vendor** and whether a new assessment is **pre-filled** from the vendor's documents already on file.
 - Carries a **due window** — the number of days (1–100, default 15) a vendor gets to respond to this questionnaire. An assessment launched without an explicit deadline derives its due date from the due windows of the questionnaires in scope, counted once per template.
 - Owns the **scoring configuration** — question weights, score ranges and direction, per-option scores, and rating bands — on a dedicated Scoring page with a best-case/worst-case preview.
 - **Archives** templates instead of deleting them; archived templates leave the active list and can no longer be chosen for a new assessment, but keep existing assessments working, and can be restored.
@@ -84,6 +85,15 @@ Templates are archived, not deleted. Archived templates:
 - disappear from the active list and from the questionnaires offered when an assessment is launched,
 - keep every existing assessment that references them working,
 - sit in a collapsed "Archived" section and can be **restored** at any time.
+
+### Team answers and pre-fill
+
+Two checkboxes on the questionnaire's create and edit dialog, both off by default:
+
+- **TPRM team can answer for the vendor** — your team can approve a question the vendor has not answered, choosing the answer itself. A note is required when your team has no evidence of its own on the question. It also decides what happens to files your team uploads to an assessment: with it on they are matched against the questions; with it off they are kept for the record.
+- **Pre-fill answers from the vendor's existing documents** — when an assessment is launched, answers are drafted from the vendor's valid documents that apply to the engagement's product, so the vendor only has to confirm them. Reading the documents carries an AI cost. Ticking it also ticks, and locks, *TPRM team can answer for the vendor*.
+
+Both apply to assessments launched after the setting is saved; assessments already running keep the setting they launched with. See [Vendor Assessments](/vendor-risk/assessments#answering-for-the-vendor) for what each does during review.
 
 Archiving — and changing the slug — is blocked while any engagement workflow uses the template, offboarding workflows included; the error names the workflow and step that use it.
 

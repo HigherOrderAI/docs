@@ -263,6 +263,8 @@ When a vendor asks for more time on a finding, the request runs a **two-stage bu
 
 Both actions are on the finding, surfaced from the engagement's **Business Owner Review** and **Business Head Review** tabs. A stage-two approval before a stage-one endorsement is rejected.
 
+The same two stages decide a **risk acceptance**, which the TPRM team requests from the **Findings** tab on a finding that has passed its agreed closure date. The Business Owner accepts the risk until a date or for good, or rejects; the Business Head confirms; and a Risk Acceptance Form records the outcome. See [Findings](/findings#risk-acceptance-on-an-overdue-finding).
+
 ## Stage 6: Complete the engagement
 
 An engagement completes **automatically** once every non-cancelled assessment track is confirmed, every mandatory questionnaire has finished, and **every finding is closed**. There is no separate manual go-live gate — closing out remediation is the last thing standing between the engagement and completion.
@@ -301,7 +303,15 @@ Not Applicable answers are excluded, and control numbering runs dense over the a
 
 ### The activity report
 
-The same **Report** menu — or the **Download** button on the Activity tab — produces a PDF of the engagement's Activity tab: a summary block and count tiles, the timeline oldest first (when, action, by whom, assessment, notes and documents), and the emails sent (when, which mail, read by, recipients, delivery — no email bodies). Before the engagement has a controls report, the header button reads **Activity report**. Either route gives the whole report whatever filter is on screen. Times are printed in your browser's time zone, which the PDF names. The report carries the most recent 1,000 timeline entries and 1,000 emails and says so when there are more.
+The same **Report** menu — or the **Download** button on the Activity tab — produces the **Engagement Activity Report**, a PDF that leads with what happened and keeps the row-by-row record behind it:
+
+- **Details and tiles** — Findings (open and closed), Exceptions, Timeline entries, Emails (sent of total), and Days since intake.
+- **1. Summary of key events** — oldest first: stages reached, assessments sent, submitted, reviewed, or stopped, sign-offs, status changes, termination-date changes and offboarding, and the number of findings raised each day. It is built from the engagement's own records, so it follows whatever workflow the tenant has configured.
+- **2. Findings** — one row per finding: criticality, date raised, agreed closure date, status, and its extensions and approvals. An open finding past its agreed closure date is marked as an **exception**, with the days overdue.
+- **Appendix A: Detailed activity log** — every recorded change (when, action, by whom, assessment, notes and documents).
+- **Appendix B: Emails** — when, which mail, read by, recipients, and delivery. Email bodies are not included.
+
+Before the engagement has a controls report, the header button reads **Activity report**. Either route gives the whole report whatever filter is on screen. Times are printed in your browser's time zone, which the PDF names. Each section carries the most recent 1,000 rows and says so when there are more.
 
 ## The email trail
 
@@ -311,7 +321,7 @@ The Activity tab's **Timeline** view lists the change history newest first; a st
 
 ## Jira ticket updates
 
-An engagement that began as a Jira ticket carries the ticket key as a chip on its header and posts a short comment on that ticket at each milestone: intake submitted, classified, assessment sent, assessment submitted, review complete, extension requested and decided, and completed. HigherOrder only comments — it never creates a ticket. Comments post for a tenant with Jira connected under [Integrations](/administration/integrations), and each one has its own **Jira** switch under [Notifications](/administration/notifications). See [Engagement Requests](/engagement-requests#inbound-requests) for how tickets come in.
+An engagement that began as a Jira ticket carries the ticket key as a chip on its header and posts a short comment on that ticket at each milestone: intake submitted, classified, assessment sent, assessment submitted, review complete, extension requested and decided, and completed. HigherOrder only comments — it never creates a ticket. Comments post for a tenant with Jira connected under [Integrations](/administration/integrations), and each one has its own **Jira** switch under [Notifications](/administration/notifications). See [Jira Intake](/jira-intake) for how tickets come in.
 
 ## Permissions
 
@@ -320,9 +330,9 @@ Engagement access is governed by dedicated permissions (assigned via [Roles & Pe
 | Permission | Grants |
 |---|---|
 | **View** | Draft a vendor follow-up; the base permission for the business-side actions that carry their own role check (extension endorsement and risk acceptance) |
-| **Manage** | Submit intake, fill forms, launch assessments, record sign-offs, change status, record Security Risk results, and all observation actions |
+| **Manage** | Submit intake, fill forms, launch assessments, record sign-offs, change status, record Security Risk results, request risk acceptance on an overdue finding, and all observation actions |
 | **Admin** | Configure engagement workflows and risk profile forms in the [workflow designer](/administration/workflows) |
-| **Endorse extension** | Stage-one (Business Owner) endorsement of a vendor extension request |
+| **Endorse extension** | Stage-one (Business Owner) decision on a vendor extension request or a risk acceptance request |
 | **Risk acceptance** | Stage-two (Business Head) risk acceptance and remediation-date changes |
 
 Reading needs no permission: the engagement list, every engagement's detail, history, forms, classification, email trail, and reports are open to every signed-in user in the tenant. Any signed-in user can also keep an engagement's contacts, shared note, and documents up to date. Every other change needs its permission above, and Manage actions are limited to engagements the user may act on under the platform's team scoping. [My Work](/my-work) keeps its own scoping.

@@ -1,0 +1,142 @@
+---
+title: "Insurance Certificates"
+description: "Read a vendor's insurance certificates, check every value against the document, and compare cover on file with what you require"
+---
+
+Insurance certificate analysis reads the certificates a vendor has supplied — ACORD forms, broker and insurer letters confirming cover, certificates of currency — and produces an **Insurance Summary** on the vendor page: which lines of cover are evidenced, to what limit, until when, and whether that meets the cover the contract or your organisation requires.
+
+## What it does
+
+- Recognises an **Insurance Certificate** as its own document type, from the document's content.
+- Reads each certificate for the insured, the insurer, and every policy on it — line of cover, limit, period, and basis.
+- Shows only values it can find in the document's own text. A value it cannot match reads **Not stated**.
+- Checks that the insured named on the certificate is the vendor.
+- Compares current cover against requirements — taken from the vendor's contract, or set tenant-wide under Administration → **Insurance Requirements** — and marks each line *Meets*, *Below minimum*, *Missing*, and so on.
+- Scores each certificate, and the vendor's insurance position, on the same six risk bands used elsewhere.
+
+## Inputs
+
+- **Certificates.** Any document the classifier reads as an insurance certificate: ACORD 25, 27, 28 and 855 forms, broker or insurer letters confirming cover, evidence of cyber insurance, and certificates of currency. It arrives by any route a vendor document can — upload, the vendor portal, a trust center, a connected drive. Scanned PDFs and image files are read through text recognition.
+- **Requirements from the contract.** Where the vendor's contract analysis found an insurance clause for cyber, professional indemnity, or general liability cover, that clause is the requirement. Liability-cap clauses are not treated as insurance requirements.
+- **Requirements from Administration.** Tenant-wide minimums an administrator has added. See [Insurance Requirements](#insurance-requirements).
+
+A full policy wording is not a certificate and is filed as *Other*; an insurance clause inside a contract stays part of the contract.
+
+A vendor can hold several current certificates at once — one per line of cover is common — and uploading another does not ask whether to replace the first.
+
+## Outputs
+
+### Insurance Summary
+
+**Vendor page → Document Analysis → Insurance Summary** appears once the vendor has at least one insurance certificate.
+
+<Frame caption="Insurance Summary for a vendor with no requirements set. The one certificate on file names a different company as the insured, so its cover is listed but not counted.">
+  <img src="/images/screenshots/insurance-summary.png" alt="Insurance Summary tab with the vendor's insurance risk band, risk-relevant signals, and a certificate listing five lines of cover with limits, expiry dates, and status" />
+</Frame>
+
+- **Score card** — *Insurance coverage against requirements*, with the vendor's insurance band and the signals behind it. When no requirements apply to the vendor the card is titled *Insurance on file* and reads "Scored on expiry and insured identity only".
+- **Certificates on file** — one row per certificate: its kind, its earliest expiry, and its *Certificate evidence* band. Each row opens to the lines of cover on it, with limit, expiry, and status: *Current*, *Expires in N days*, *Expires today*, *Lapsed date*, or *Expiry not stated*. A certificate left out of the comparison says why — *Different company · not counted*, *Expired · not counted*, *Not analyzed · not counted*.
+- **Coverage against requirements** — one row per line of cover, with what is required, where the requirement came from (*contract* or *added in Administration*), what is evidenced, on which certificate, and a status:
+
+| Status | Meaning |
+|---|---|
+| **Meets** | A current certificate shows the line at or above the minimum |
+| **Below minimum** | The line is evidenced, at a lower limit than required |
+| **Limit not stated** | The line is evidenced but no limit could be read |
+| **Missing** | No current certificate shows the line |
+| **Expired** | The only certificates showing the line have lapsed |
+| **Expiry not readable** | The line is shown, but its expiry could not be read |
+| **Not compared · currency differs or not stated** | The limit and the requirement are in different currencies, or the certificate prints none |
+| **No requirement** | Cover is on file for a line nothing requires |
+
+When no requirements apply, a **Cover on file** table replaces the comparison — line, evidenced limit, certificate, and expiry — and nothing is marked missing.
+
+Statuses and scores are worked out as of today each time the tab is opened, so a certificate that lapsed overnight reads as lapsed without anyone re-running it.
+
+### The certificate view
+
+Opening a certificate shows **Insurance Certificate Analysis** for that one document:
+
+- **What this certificate proves** — its band, a summary, chips such as *Insured matches vendor* or *Insured ≠ vendor*, and any red flags.
+- **Cover on this certificate** — each line of cover, the policy type as printed, the limit, and the expiry.
+- **Certificate details** — insured, insurer and its registration number, policy number, period of cover, limit of liability, producer or broker, certificate date and number, certificate holder, description of operations, occurrence or claims-made basis, additional insured, and subrogation waived.
+- **Policies** — a table of every policy when the certificate lists more than one.
+
+Where values were withheld, the view says how many and why: "*N* values were not shown because they could not be matched to the document text".
+
+<Frame caption="One certificate: its band, the insured check, and the three signals the score is built from.">
+  <img src="/images/screenshots/insurance-certificate.png" alt="Insurance Certificate Analysis dialog showing a Low Risk band, an Insured does not equal vendor chip, a red flag, and policy currency, insured identity, and insurer identified signals" />
+</Frame>
+
+## How it works
+
+### Lines of cover
+
+Each policy on a certificate is placed on one of ten lines: Cyber / network security & privacy, Professional indemnity / Tech E&O, General liability, Workers' compensation & employers' liability, Umbrella / excess liability, Commercial auto, Property, Crime / fidelity, Directors & officers, and Other cover.
+
+### Values are checked against the document
+
+After a certificate is read, every name, number, date, and limit is looked up in the document's text. A value that is not printed there is removed, never corrected, and shows as *Not stated*. A date that could be read two ways is removed for the same reason.
+
+When a certificate prints no currency anywhere, limits are taken as US dollars and carry a grey **assumed** marker. When a currency appears on the document but it is unclear which figure it belongs to, the figure reads *currency not stated*.
+
+### Is the insured the vendor?
+
+| Outcome | Shown as | Effect |
+|---|---|---|
+| The insured is the vendor's registered name or the name it is shown under | *Insured matches vendor* | Counted |
+| Only a brand word or an alias the vendor supplied matches | *Insured ≠ vendor*, medium red flag | Counted |
+| The insured is a different company | *Insured ≠ vendor*, high red flag | **Not counted** toward any requirement |
+| The certificate names no insured | *Insured not stated* | Counted |
+
+### Scoring
+
+Both scores run 0–100, higher meaning more risk, on the bands Minimal (0–20), Low (21–40), Moderate (41–60), High (61–75), Very High (76–90), and Critical (91–100). They are calculated by fixed rules from the values read, not judged by a model.
+
+**A certificate** is scored on three things: how current its policies are (50%) — expired, expiring within 30 or 90 days, current, or undated, with a penalty for a certificate more than 12 months old; whether the insured is the vendor (30%); and whether the insurer is named, with or without a registration number (20%).
+
+**The vendor** is scored on *Coverage gap* (40%), *Limit adequacy* (30%), *Currency of required cover* (20%), and *Insured identity* (10%). A dimension that does not apply — there are no requirements, say — reads *Not scored* and the remaining weights are rescaled.
+
+Workers' compensation is shown but never scored.
+
+### Comparing with requirements
+
+- **A contract requirement comes first.** Where the vendor's contract sets a requirement for a line, it is used and the Administration row for that line is not.
+- **Only current certificates for the right company count.** A lapsed certificate, or one whose insured is a different company, evidences nothing.
+- **The highest single limit wins.** Where several certificates show the same line, the highest per-occurrence or per-claim limit is compared, preferring one in the requirement's currency. Limits are not added together.
+- **Currencies are not converted.** A limit in another currency is *Not compared*.
+- **An undated policy** is relied on only when the certificate was uploaded within the last 12 months.
+
+### Validity
+
+An insurance certificate is current until the **earliest policy expiry** printed on it, not for a fixed period from its issue date. Under the default [Evidence policy](/concepts/evidence-validity), an expired or undated certificate is refused at upload; an administrator can change that on the policy grid.
+
+## Insurance Requirements
+
+**Administration → Insurance Requirements** holds the cover your organisation expects of every vendor. The tab is shown to users who can change tenant settings.
+
+A requirement is a **Line of cover**, an optional **Minimum** with its **Currency**, and an optional **Note**. Leave the minimum blank when the cover is required without a figure. Workers' compensation and Other cover cannot be made requirements.
+
+<Frame caption="Administration → Insurance Requirements on a tenant that has not added any.">
+  <img src="/images/screenshots/insurance-requirements.png" alt="Insurance Requirements tab with an empty list and an Add requirement button" />
+</Frame>
+
+- Requirements apply to **all vendors**. There is no per-vendor, per-tier, or per-category requirement.
+- A new tenant starts with none. Until one is added, and where the contract states none, the vendor's summary reports cover on file without marking anything missing.
+- Anyone who can open the vendor sees the requirements applied to it, read-only, on the Insurance Summary; editors get a **Manage requirements** link.
+
+## Certificates already on file
+
+A certificate uploaded before this analysis existed is listed under **Not analyzed yet** with an **Analyze** button; nothing is analysed retroactively without it. While an analysis runs, the tab reads *Analysis in progress* and refreshes by itself for up to three minutes, after which it offers **Refresh**.
+
+## Limitations
+
+- **No currency conversion.** A requirement in one currency and a limit in another are not compared.
+- **US dollars are assumed** when a certificate prints no currency at all; the assumption is marked.
+- **Limits written as multiples** — "2 x $1,000,000" — are not read as an amount.
+- **Dates on ACORD forms are read month-first.** A date that could be read either way is dropped.
+- **English-language certificates.** Values are matched literally against the document text, and contract insurance clauses are recognised in English.
+- **What is not checked:** the insurer's authenticity or financial rating, policy wording and exclusions, deductibles, and whether your organisation is named as certificate holder. Additional insured and waiver of subrogation are displayed but do not affect the score.
+- **Insurance does not change the vendor's Overall Risk grade.** The insurance band stands on its own tab.
+- **Requirements are tenant-wide**, and contract-derived requirements cover cyber, professional indemnity, and general liability only.
+- **The 20 most recent certificates** are read for a vendor's summary.

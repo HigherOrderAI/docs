@@ -96,6 +96,8 @@ Built-in exceptions by document type:
 
 A SOC 3 report has no exception of its own: it follows the Audit report row and cannot be extended by a bridge letter.
 
+An **Insurance Certificate** follows the Certificate row, with one difference in how its date is read: it is current until the earliest policy expiry printed on it, not for a number of months from its issue date. See [Insurance Certificates](/vendor-risk/insurance).
+
 <Note>
 These defaults took effect on 12 October 2026. Before that date, expired and undated certificates, audit reports, and attestation letters defaulted to *Ask vendor*, policies defaulted to *Allow* with 30 days of grace, and a SOC report was current only until its audit period end. The [September 2026 changelog](/changelog/2026-09) describes that earlier behaviour.
 </Note>
@@ -169,16 +171,19 @@ Approving a question also releases any upload still held on that question for it
 
 ## SOC bridge letters
 
-A SOC 1 or SOC 2 report is current for 12 months from the end of its audit period. After that, under the default policy, it is accepted only while one of the vendor's bridge letters has not ended.
+A SOC 1 or SOC 2 report is current for 12 months from the end of its audit period. After that, under the default policy, it is accepted only while a bridge letter **that follows that report** has not ended.
 
-- **A letter counts while its end date is today or later.** Its start date, and any gap between the report's period and the letter's, do not matter.
-- **Any of the vendor's bridge letters counts**, wherever it was uploaded. When there are several, the one that runs longest is used.
+- **A letter must follow the report it bridges.** Its period has to start within 31 days of the report's audit period end, before or after. A letter covering October 2026 to January 2027 does not keep a report for October 2023 to September 2024 current.
+- **Letters chain.** A letter that starts where the previous one ended continues the cover, so a run of quarterly letters counts. The longest-running current letter on the chain sets the *Bridged until* date.
+- **A Type I report** is followed from its "as of" date. A letter start date given only to the month or year counts from the first day of that month or year.
+- **A missing date proves nothing.** A report whose audit period end could not be read, or a letter with no start date, is not bridged.
+- **A letter counts while its end date is today or later**, wherever it was uploaded.
 - **Order matters for the vendor.** In the portal, an empty or expired SOC 1 or SOC 2 row reads "Audit period ended? Upload its bridge letter first, then the report." and offers **Upload bridge letter**.
 - **A covered report reads "Bridged until *date*"**, with "Audit period ended *date* · kept current by *letter*" beneath it on both the portal and the reviewer's document rows. A bridged report is not treated as expired, so answers resting on it are not held.
 - **A bridge letter is kept on file but never matched to questions.** Its row reads "Keeps your SOC report current — not matched to questions".
 - **A letter whose period has ended is always refused**, whatever the tenant has set for attestation letters, and *Use this document anyway* is never offered on a bridge letter.
 
-When neither a current report nor a current letter is on file, the upload is refused with a message that gives the report's audit period end and, where a letter was found but has ended, the letter's end date.
+When neither a current report nor a letter that keeps it current is on file, the upload is refused with a message that gives the reason: the letter's period has ended, with its end date; or the letter "covers *start* – *end*, which does not follow on from this report", with the instruction to upload the bridge letter that follows the report first. Where the tenant asks the vendor instead, the out-of-date card carries the same explanation.
 
 A tenant that prefers to accept an expired SOC report on the vendor's explanation sets **Ask vendor** on the SOC 1 and SOC 2 rows.
 
@@ -207,8 +212,32 @@ The document type the platform reads from an uploaded document — not the row o
 - A SOC 2 report filed under an architecture slot is analysed and held to the policy as a SOC 2 report.
 - A policy filed under the SOC 2 slot is treated as a policy and is not analysed as a SOC 2 report.
 - Reviewer and portal document rows show the document's own type.
+- An image file (PNG or JPEG) is read first to see whether it is a document — a certificate, a form, a letter, a report page — or a diagram. A document is read out as text and classified like a PDF; anything else is kept as an architecture diagram.
 
 Where the classifier cannot tell what a document is, the type of the slot it was filed under stands.
+
+### Correcting the type
+
+A person can overrule the classifier. On the vendor's **Documents** tab, the type on each document card is a link that opens **Change document type** once the document has finished processing.
+
+Picking a type shows what will change before anything is saved:
+
+- the new expiry — "Valid until *date* (was *date*)", or "No expiry under this type";
+- whether an analysis will run for the new type;
+- how many more questions, on which open assessments, the document will be checked against because they take the new type as evidence;
+- how many questions already use it as evidence and will show the new type.
+
+On **Change type**, the valid-until date is recomputed from the dates already read from the document, under the new type's policy row; analyses the new type adds are run; and open assessments — including submitted ones under review — check the document against their evidence-mapped questions for that type. Completed assessments keep their result. The card then reads "*Type* (changed)", with the original type, who changed it, and when on hover. Changing the type back to the original removes the mark, and uploading the same file again does not undo the choice.
+
+<Frame caption="Change document type: picking a type shows what will change before anything is saved.">
+  <img src="/images/screenshots/document-type-picker.png" alt="Change document type popover on a vendor's Documents tab with SOC 2 selected and a What changes note saying the SOC 2 analysis will run" />
+</Frame>
+
+SOC Bridge Letter, Architecture, PCI DSS, and Other cannot be chosen.
+
+**A document stored as Other can be given a label** — the name of a type the platform does not analyse. It is a name only: no analysis runs and no expiry is checked, and the card reads "*label* (label)". Everyone in the tenant sees it on the vendor's documents. Choosing a supported type later replaces the label.
+
+Changing a type or saving a label is recorded in the audit log.
 
 ## Evaluation modes
 
@@ -225,7 +254,32 @@ See [Questionnaire Templates](/vendor-risk/questionnaire-templates#evidence-poli
 
 ## Documents that arrive without a person
 
-A document fetched from a trust center or a public URL, or synced from SharePoint, OneDrive, Google Drive, or a CRM, has no one to ask. For these sources **Ask vendor** behaves as **Reject**: an expired or undated document is not accepted, and the documents list gives the reason.
+A document that arrives with nobody present to answer a question about its date is handled in one of two ways, by source.
+
+### Fetched documents are held for your decision
+
+A document fetched from the vendor's **trust center** or **website**, from a **pasted link**, or from a **Jira ticket's attachments**, that reads as expired or undated, is **held**: stored, but not analysed and not shown among the vendor's documents until someone decides.
+
+The vendor's **Documents** tab shows a strip — "*N* fetched documents held for your decision · 1 expired, 2 with no date · not analysed until you decide" — and **Review** opens the list, with each file's type, when it was fetched, and why it is held (*Expired date* or *No date found*). For each file, or for several at once:
+
+- **Use anyway…** takes a reason of 20 to 500 characters, saved on the file. The document is then analysed like any other. It still shows as expired, with a warning icon whose tooltip gives the expiry, what it was counted from — a date printed on the document, or, for example, "Revised *date* + 12 months. Not a date printed in the document." — and who accepted it, when, and why.
+- **Remove** moves it to the vendor's rejected documents, unanalysed. If the page it came from changes, the new version is held again.
+
+A bridge letter can only be removed. Uploading the same file by hand releases it from the hold. The owner of the vendor's most recent live engagement sees a **Documents held for your decision** row on [My Work](/my-work).
+
+<Frame caption="A vendor's Documents tab with two fetched documents held for a decision.">
+  <img src="/images/screenshots/vendor-documents-held.png" alt="Vendor Documents tab with the confirmed website, a Confirm Trust Center button, and an amber strip saying two fetched documents are held for your decision" />
+</Frame>
+
+<Frame caption="The held documents, with why each is held. These two are bridge letters, which can only be removed.">
+  <img src="/images/screenshots/held-documents-dialog.png" alt="Held for your decision dialog listing two SOC bridge letters, one with no date found and one expired" />
+</Frame>
+
+This applies whatever the Evidence policy says: fetched documents are held, never refused.
+
+### Synced documents follow the policy
+
+A document synced from SharePoint, OneDrive, Google Drive, or a CRM has no one to ask either. For these sources **Ask vendor** behaves as **Reject**: an expired or undated document is not accepted, and the documents list gives the reason.
 
 ## Limitations
 
@@ -233,7 +287,10 @@ A document fetched from a trust center or a public URL, or synced from SharePoin
 - **A lapsing bridge letter is not re-checked on a schedule.** The report's chip changes to *Expired* on the day the letter ends, but answers already verified against it are held only when the assessment is next evaluated.
 - **An undated document cannot be bridged or put into grace.** It has no date to count from.
 - **A document already in use is not put to the vendor again.** When the vendor re-sends a file that is already attached to an assessment, no card is shown under *Ask vendor*; its expiry still shows on the chips and can still hold answers. Under *Reject* the re-sent file is refused on the new assessment, and the other assessment keeps its copy.
-- **Classification applies to new uploads.** Documents uploaded before the classifier decided the type keep the type they were filed under.
+- **Classification applies to new uploads.** Documents uploaded before the classifier decided the type keep the type they were filed under, until someone changes it.
+- **After a type change**, an assessment's checklist row keeps the name of the type that was asked for, and the old type's analysis is kept alongside the new one.
+- **A labelled document has no expiry check.** A label names a type the platform does not analyse.
+- **A bridge letter that does not follow the report does not bridge it**, however current the letter is.
 - **PCI DSS expansion is narrow.** Only a v4.x service-provider Attestation of Compliance for a Report on Compliance is expanded, and only from a PDF of 15 MB or less. Merchant attestations, v3.2.1 attestations, Self-Assessment Questionnaires, certificates, and full Reports on Compliance keep their original text. An attestation uploaded before this capability existed is expanded only when it is uploaded again.
 - **Expected Documents cannot make a document mandatory.** There is no per-template validity and no required flag.
 - **The attester does not gate uploads.** *Mention sufficient?* affects only which documents a statement can be accepted from in the audited-report modes. In those modes *External only* and *Any attester* currently behave the same.

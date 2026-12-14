@@ -40,6 +40,7 @@ Every row on My Work is one of these. Each has an owner (the person it appears u
 | Finding in remediation / overdue | others | the finding's assignee, else the engagement owner |
 | External DD report missing or expired | others | the engagement owner |
 | Request waiting on the business | others | the request's TPRM owner |
+| Documents held for your decision — fetched documents that read as expired or undated | me | the owner of the vendor's most recent live engagement |
 | Reassessment coming up | — | the engagement owner |
 
 "Engagement owner" is the user who created the engagement; it can be handed on from the **Owner** column of the engagement list. "Questionnaire assignee" is the per-questionnaire assignment set at launch by [assignment routing](/administration#assignment) or by hand from the assessment header.
@@ -50,7 +51,11 @@ A few of these need a closer definition:
 - **Vendor thread reply received** clears when you answer the vendor, and also when you approve or reject the question. A vendor message after the decision brings it back.
 - **Questions awaiting the vendor's reply** counts a question as answered when the vendor replies in the thread or acts on the question — changes the answer, edits the note, marks it not applicable, or attaches evidence. Setting an ETA does not count.
 - **Finding** rows name the finding: an overdue finding by its number and the first line of its description, and a *findings updated by the vendor* row by the first line of the first two findings it covers.
-- **Request** rows show their source in words — *PSR (weekly)*, *New vendor mail*, *Monthly Dump*, *Quarterly note*.
+- **Business review pending** covers vendor extension requests and [risk acceptance requests](/findings#risk-acceptance-on-an-overdue-finding) that are with the Business Owner or Business Head — "2 risk acceptances with the business owner" — with a drafted nudge.
+- **Documents held for your decision** is one row per vendor, naming the first documents and why each is held; **Review** opens the vendor's held documents. It has no threshold, and it is never counted in the morning digest. See [Evidence validity](/concepts/evidence-validity#documents-that-arrive-without-a-person).
+- **Request** rows show their source in words — *PSR (weekly)*, *New vendor mail*, *Jira*, *Monthly Dump*, *Quarterly note*.
+
+A search box in the heading row above the list — *Who holds what* on the team view, *Waiting on me* on your own — narrows the rows shown.
 
 The thresholds live under **Administration → Tenant Settings → Work Thresholds** as *Team thresholds (days)*, one per kind of wait — *Request assigned a SPOC* (1), *Questionnaire picked up after submit* (2), *Questionnaire review finished* (5), *Vendor message answered* (2), *Vendor question answered* (3), *Finding response reviewed* (3), *Observation report confirmed* (3), *Pre-launch pending* (0 — the launch is expected the day the engagement is classified), *Business review answered* (5), *Vendor quiet on a live questionnaire* (3), *Questionnaire past its due date* (0, so it is held from the day after the deadline) — plus the *Coming-up look-ahead* (60 days) for reassessments. Blank keeps the default.
 
@@ -84,6 +89,6 @@ My Work is open to every signed-in user and lists only the items that user owns;
 
 ## Limitations
 
-- Rows show what the platform can see: an engagement always has an owner (its creator), so nothing on an engagement is ever listed as unowned — only requests can be.
+- Rows show what the platform can see: an engagement always has an owner (its creator), so nothing on an engagement is ever listed as unowned. Requests can be, and so can held documents for a vendor that has no live engagement.
 - "Questionnaire gone quiet" measures from the last activity on the run, which reviewer actions also move; a late run under active review can drop out of that group until it passes its due date, at which point it appears under *past its due date*.
 - The draft is one professional tone; edit the message box directly before sending.

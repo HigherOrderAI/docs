@@ -37,6 +37,9 @@ Each tab has its own link (`/administration?tab=…`), so a reload or the browse
   <Card title="Intake Configuration" icon="inbox" href="#intake-configuration">
     Who reviews and who approves vendor intake requests.
   </Card>
+  <Card title="Insurance Requirements" icon="umbrella" href="/vendor-risk/insurance#insurance-requirements">
+    The insurance cover expected of every vendor — line of cover, minimum, and currency — compared with the certificates on file.
+  </Card>
   <Card title="Metrics" icon="gauge" href="/sla-performance">
     The tenant's SLA and performance metric definitions — which engagements each applies to, its target, and its service window.
   </Card>
@@ -168,9 +171,9 @@ The defaults, before any tenant override:
 | Diagram | 12 months | 0 days | Allow | Never |
 | Specific evidence | 12 months | 0 days | Allow | Never |
 
-Built-in type exceptions: an expired **SOC 1** or **SOC 2** report (12 months past its audit period end) is accepted *Only with a bridge letter*; a **SOC bridge letter** has validity 0 and is rejected once its window has ended; a **BCP/DR plan** is *Any attester*.
+Built-in type exceptions: an expired **SOC 1** or **SOC 2** report (12 months past its audit period end) is accepted *Only with a bridge letter*; a **SOC bridge letter** has validity 0 and is rejected once its window has ended; a **BCP/DR plan** is *Any attester*. An **insurance certificate** is current until the earliest policy expiry printed on it.
 
-So by default an expired or undated certificate, audit report, attestation letter, or policy is refused at upload with a message asking for a current or dated version; a tenant that prefers to be asked sets *Ask vendor* on the category or type. See [Evidence Validity](/concepts/evidence-validity) for how validity is read from a document, what the vendor and reviewer see, and how bridge letters work.
+So by default an expired or undated certificate, audit report, attestation letter, or policy is refused at upload with a message asking for a current or dated version; a tenant that prefers to be asked sets *Ask vendor* on the category or type. Documents fetched from a vendor's trust center or website, from a pasted link, or from a Jira ticket are the exception: an expired or undated one is held for your decision instead of refused. See [Evidence Validity](/concepts/evidence-validity) for how validity is read from a document, what the vendor and reviewer see, how bridge letters work, and how held documents are decided.
 
 <Frame>
   <img src="/images/screenshots/evidence-policy-defaults.png" alt="Tenant Settings — Evidence policy grid showing the default rules by document category" />

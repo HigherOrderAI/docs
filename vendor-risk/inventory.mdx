@@ -11,11 +11,12 @@ The vendor inventory is the central list of every third-party vendor in your ten
 
 ## What it does
 
-- Lists every vendor in the tenant, with free-text search and filters for **Status** and **Criticality** (Critical, Non-Critical, Not classified).
+- Lists every vendor in the tenant, with a search box in the table header that matches the vendor name, and filters for **Status** and **Criticality** (Critical, Non-Critical, Not classified).
 - Shows three summary cards at the top: **Total Vendors**, **Active Vendors**, and **Critical Vendors** — active vendors with at least one critical engagement.
 - Derives **criticality** from the vendor's engagements rather than from a label someone maintains by hand. See [Criticality](#criticality).
-- Tracks vendor lifecycle status: **Active**, **Pending** (documents uploaded but extraction in progress, displayed as `Processing`), **Prospect**, **Terminated**, **Deleted**.
+- Tracks vendor lifecycle status: **Active**, **Pending**, **Processing** (shown only while documents are being read or analysed, or a fetch is running), **Prospect**, **Terminated**, **Deleted**.
 - Sorts every column ascending or descending. Vendors with no criticality always sort last.
+- Keeps the vendor name pinned while a wide table scrolls sideways, with a scrollbar that stays in view at the bottom of the window. Every list in the product behaves this way.
 - Lets administrators **rename** a vendor and record the other name it goes by, and **delete** a vendor with a preview of everything the delete will close. See [Rename and delete](#rename-and-delete).
 
 ## Inputs
@@ -27,7 +28,7 @@ Vendors enter the inventory through the **Add Vendor** action, which opens a dia
     Select an existing vendor from the combobox or enter a new vendor name. Selecting an existing vendor attaches the uploaded documents to that vendor; a new name creates a new vendor record.
   </Step>
   <Step title="Add supporting documents">
-    Drag-and-drop one or more files, or browse to attach them. Supported types: PDF, DOCX, TXT, XLSX, XLSM, up to 10 MB per file. Password-protected files are accepted with a password field. Or paste a URL to fetch documents instead — see [Add from a URL](#add-from-a-url).
+    Drag-and-drop one or more files, or browse to attach them. Supported types: PDF, Word (`.docx`, `.doc`), text, Markdown, JSON, XML, Excel (`.xlsx`, `.xlsm`, `.xls`), CSV, and PNG or JPEG images, up to 10 MB per file. Any number of files can be added at once — see [Uploading many files](#uploading-many-files). Password-protected files are accepted with a password field. Or paste a URL to fetch documents instead — see [Add from a URL](#add-from-a-url).
   </Step>
 </Steps>
 
@@ -41,7 +42,17 @@ Typical documents uploaded at intake:
 - Completed security questionnaires
 - Architecture diagrams (drives threat modeling)
 
-The dialog closes immediately on submit. The new vendor appears in the inventory in the `Processing` state while extraction runs in the background.
+The new vendor appears in the inventory at once, marked `Processing` while its documents are read in the background. When the vendor has no website on record, the dialog goes on to ask for the vendor's website and trust center — nothing is fetched from the web until someone confirms them. See [Trust Center Extraction](/vendor-risk/trust-center#confirming-the-vendors-links).
+
+### Uploading many files
+
+A large selection is sent in batches of up to 10 files, one after another, with progress shown as "documents 11–20 of 35". When it finishes, the dialog gives each file's own outcome and a summary — *added*, *already uploaded*, *rejected*, *not added*.
+
+- A file whose contents do not match its extension is rejected with its reason; the rest of the batch is processed.
+- A file too large to send is not uploaded, and its row says so.
+- An `.xls` file that is really an `.xlsx` workbook is accepted and read.
+- A PNG or JPEG is read to see whether it is a document or a diagram. A photographed or scanned certificate, form, or letter is classified on its content like a PDF; anything else is kept as an architecture diagram.
+- A file sent through a typed upload — the VAPT report button, say — that reads as something else is filed under what it is, and a notice says so: "Filed as *X*, not *Y*". If that is wrong, [change its type](/concepts/evidence-validity#correcting-the-type) in Documents.
 
 ### Add from a URL
 
@@ -52,7 +63,8 @@ The dialog closes immediately on submit. The new vendor appears in the inventory
 Instead of uploading files, paste a **URL** — from the Add Vendor flow, or from an existing vendor's **Documents** tab. The URL can be a direct document link or a page hosting several documents, such as a public trust center or a support-portal attachment page. The platform fetches what it finds — up to 25 documents per run, 50 MB per file — and each fetched file enters the same pipeline as an upload: classification, analysis, threat assessment.
 
 - **The vendor name is optional** on Add Vendor. Left blank, the platform identifies the vendor from the first fetched document and attaches the rest to it.
-- **Recognized trust centers hand off.** If the page is a SafeBase or Conveyor trust center, the run saves it as the vendor's Trust Center, pulls its public documents through the standard trust-center machinery, and reports how many documents are NDA-gated (fetch those via **Fetch from Trust Center** once access is granted).
+- **Recognized trust centers hand off.** If the page is a SafeBase or Conveyor trust center, the run saves it as the vendor's Trust Center, pulls its public documents through the standard trust-center machinery, and reports how many documents are NDA-gated (fetch those via **Fetch public documents** once access is granted).
+- **Expired and undated documents are held.** A fetched document that reads as expired or has no date is not analysed until someone decides — the run reports "*N* held for your decision", and the vendor's Documents tab lists them for review. See [Evidence validity](/concepts/evidence-validity#documents-that-arrive-without-a-person).
 - **Every run produces a per-document report** — what was fetched, what was skipped, and why — visible while the run progresses.
 
 Re-running the same URL re-analyzes nothing: already-ingested documents are recognized and skipped.
@@ -66,7 +78,7 @@ For each vendor, the inventory shows:
 | Column | Meaning |
 | --- | --- |
 | Vendor Name | Links to the vendor profile |
-| Status | Active / Processing / Prospect / Terminated / Deleted |
+| Status | Active / Pending / Processing / Prospect / Terminated / Deleted. **Processing** shows only while work is running for the vendor: a document or analysis active in the last 30 minutes, or a website or trust-center fetch in the last two hours. A vendor with no website on record also carries an **Add website & trust center** chip |
 | Criticality | **Critical** or **Non-Critical**, from the vendor's engagements; a dash when no engagement has been classified |
 | Engagements | Number of counted engagements for the vendor |
 | Last Assessed | Completion date of the vendor's most recent engagement assessment, of any questionnaire type |
@@ -90,20 +102,20 @@ The manually set vendor **Tier** (Critical / High / Medium / Low) was removed in
 
 Clicking a vendor name opens that vendor's profile.
 
-<Frame caption="Vendor profile — Overview, with the vendor's engagements and assessments">
-  <img src="/images/screenshots/vendor-profile-overview.png" alt="Vendor profile Overview tab with notes, engagements, and assessments" />
+<Frame caption="Vendor profile — Overview: the summary card with company details open, then the vendor's engagements and assessments">
+  <img src="/images/screenshots/vendor-profile-overview.png" alt="Vendor profile Overview tab with the summary card open on company details, then engagements and assessments" />
 </Frame>
 
 The header carries the vendor name, its criticality chip and status, and a **Risk Tier** rating — the worst service risk tier across the vendor's counted engagements, with the number of engagements behind it. **Risk Report** downloads the vendor risk report.
 
 Tabs:
 
-- **Overview** — three blocks:
-  - **Notes** — one shared note per vendor that anyone on the team can edit. If two people edit at once, the second is shown the other version and chooses which to keep.
+- **Overview** — a summary card, then two tables:
+  - **Summary card** — the vendor's **Location** and **Phone** on one line, with **Details** opening the company's address, PIN / postal code, and phone. Administrators can **Edit** them; every changed field is recorded in the audit log. The address and phone are also filled, where empty, by the monthly supplier-list import and by engagement intake. The card's **Notes** row is the one shared note per vendor that anyone on the team can edit, shown to two lines with **Show more**. If two people edit at once, the second is shown the other version and chooses which to keep.
   - **Engagements** — the vendor's engagements in the same table as the [Engagements](/engagements) list (risk tier, pre-onboarding and Risk Assessment status and rating, cumulative rating, status, next due, owner). **New Engagement** opens the wizard with this vendor already chosen and its domain and contacts filled from the vendor record.
   - **Assessments** — the five most recent assessments for the vendor, including those launched from engagements, with questionnaire, engagement, owner, status, and rating; **View all** loads the rest. **Upload questionnaire** takes a questionnaire the vendor returned by email and lands the answers on the matching assessment.
-- **Documents** — every document uploaded or auto-fetched for this vendor. Documents sourced from a public Trust Center carry a shield icon. Failed or rejected documents can be reprocessed or soft-deleted; reuploading a previously deleted document restores its prior analysis. A document whose company name does not match the vendor is held with a [name-conflict question](#name-conflicts-on-upload).
-- **Document Analysis** — the per-analyzer results, as sub-tabs: **Overall Risk** (the validated risk band, coverage, and per-analyzer contribution), then a summary per document type present — SOC 2, ISO 27001, Contract Analysis, Privacy, VAPT. A document uploaded as a VAPT report that turns out not to be one — a program summary, a policy, an attestation letter — gets an explanatory verdict card stating what it is and which signals of a real test report are missing, with upload and regenerate actions, rather than an empty analysis.
+- **Documents** — every document uploaded or fetched for this vendor. The header shows the vendor's confirmed **Website** and **Trust center** and carries **Fetch public documents**. Documents sourced from a Trust Center carry a shield icon, and those attached to a Jira ticket a paperclip. The type on each card is a link that [changes the document's type](/concepts/evidence-validity#correcting-the-type), or labels one stored as Other. Fetched documents that read as expired or undated wait in a **held for your decision** strip until someone [uses or removes them](/concepts/evidence-validity#documents-that-arrive-without-a-person). Analysis badges update without a reload while the vendor is processing. Failed or rejected documents can be reprocessed or soft-deleted; reuploading a previously deleted document restores its prior analysis. A document whose company name does not match the vendor is held with a [name-conflict question](#name-conflicts-on-upload).
+- **Document Analysis** — the per-analyzer results, as sub-tabs: **Overall Risk** (the validated risk band, coverage, and per-analyzer contribution), then a summary per document type present — SOC 2, ISO 27001, Contract Analysis, Privacy, VAPT, and **Insurance Summary** (see [Insurance Certificates](/vendor-risk/insurance)). A VAPT report whose analysis never ran, or stopped with an error, shows a card saying so with **Run analysis** or **Run again**. A document uploaded as a VAPT report that turns out not to be one — a program summary, a policy, an attestation letter — gets an explanatory verdict card stating what it is and which signals of a real test report are missing, with upload and regenerate actions, rather than an empty analysis.
 - **Threat Model** — four sub-tabs:
   - **Threats** — the vendor's threats ranked by computed risk band, each expanding in place to its DREAD dimension detail and provenance. The assessment is built from **all** of the vendor's documents and runs automatically when the vendor is created and as documents arrive.
   - **Controls** — recommended controls in three lists: **buyer-side** controls (each with a "check via" verification pointer and the threats it addresses), **vendor-side** controls, and **SOC 2 complementary user-entity controls**.
@@ -160,12 +172,13 @@ The inventory loads vendors for the current tenant from the backend. Criticality
 
 The risk band on **Document Analysis → Overall Risk** reflects evidence across all document types uploaded for that vendor — security reports, contracts, questionnaires, VAPT, privacy policies. It updates as new evidence is processed, as documents are reprocessed, and as the platform re-evaluates standards (see [Vendor Contract Standards](/vendor-risk/contract-standards)).
 
-New vendors created via **Add Vendor** are visible immediately in the `Processing` state. Once document extraction finishes, the status transitions to `Active`.
+New vendors created via **Add Vendor** are visible immediately, marked `Processing` while their documents are read.
 
-Documents can also enter the inventory automatically via **Trust Center extraction** — for vendors whose public Trust Centers are supported, the platform can pull public evidence directly. Trust Center-sourced documents are marked with a shield icon. See [Trust Center Extraction](/vendor-risk/trust-center).
+Documents can also enter the inventory via **Trust Center extraction** — once a person has confirmed the vendor's website and trust-center link, the platform pulls public evidence from them. Trust Center-sourced documents are marked with a shield icon. See [Trust Center Extraction](/vendor-risk/trust-center).
 
 ## Limitations
 
+- The address, PIN code, and phone on the summary card are edited by administrators only.
 - Criticality is blank until one of the vendor's engagements has been classified; a vendor added only through **Add Vendor**, with no engagement, shows a dash.
 - Last Assessed counts completed engagement assessments. Document analysis alone does not set it.
 - The header Risk Tier counts engagements tiered Critical, High, Medium, or Low; an engagement with no tier yet is left out of the rating and its count.

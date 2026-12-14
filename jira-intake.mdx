@@ -1,0 +1,140 @@
+---
+title: "Jira Intake"
+description: "Turn Jira tickets and service-desk form submissions into engagement requests and engagements, with their attachments"
+---
+
+Jira intake reads the tickets your business raises in Jira when it wants a new vendor, and turns each into an [engagement request](/engagement-requests) — and, when the ticket says enough, into the engagement itself. The ticket's attachments come in as the vendor's documents, and the engagement reports its milestones back to the ticket as comments.
+
+## What it does
+
+- Fetches new and changed tickets from the Jira projects you select, every 15 minutes and on demand.
+- Reads service-desk tickets from their **submitted form answers**, whatever the form's field labels are.
+- Creates the engagement automatically when a ticket gives a vendor, a business owner, and a use case.
+- Says, on the request, what each ticket became — or exactly what it lacked — and lets the TPRM team fill in the gap and create the engagement in one step.
+- Brings a fetched ticket's attachments into the vendor's documents.
+- Holds a ticket that duplicates or overlaps an engagement the vendor already has.
+
+## Inputs
+
+A ticket reaches HigherOrder in one of three ways. All three run through the same pipeline and appear on Engagement Requests → **Inbound Requests**.
+
+| Route | Needs a Jira connection | Badge in the log |
+|---|---|---|
+| **Scheduled fetch** — every 15 minutes | Yes | *Jira (fetched)* |
+| **Jira Fetch** button on Inbound Requests | Yes | *Jira (fetched)* |
+| **Upload** a ticket export (XML, Excel, or Word) | No | *Jira ticket* |
+
+### Which tickets are fetched
+
+Every ticket in the projects ticked in the Jira dialog under [Integrations](/administration/integrations#jira) that was created or changed inside the fetch window. There is no filter on label, issue type, or status — choose the projects accordingly.
+
+- The **Jira Fetch** button reads the past 7 days. It is shown to users who can manage engagement requests, when Jira is connected. Beside it, *Last fetched* gives the time of the last run and marks a failed one.
+- The **scheduled fetch** reads what changed since its last clean run, and re-reads the full week once a day and after any run that failed or could not read a ticket or a project.
+- One fetch reads up to 5,000 tickets. When Jira has more, the banner says the rest will come in over the next runs.
+
+A ticket already brought in is not read again until it changes. Only a change to the summary, the description, or a person's comment counts: status and assignee changes, and HigherOrder's own comments, do not.
+
+After a fetch, a banner reports the result — how many tickets were brought in and how many were already up to date — and names any project that could not be read or any ticket that will be retried. When the fetch cannot run, the banner says why in plain terms: Jira is not connected, the connection is missing permissions and needs reconnecting, no projects are selected, or Jira could not be reached.
+
+<Frame caption="Inbound Requests: fetched tickets, the request each became, and the engagement created or the reason none was.">
+  <img src="/images/screenshots/jira-inbound-requests.png" alt="Inbound requests log with Jira Fetch and Upload buttons, rows badged Jira (fetched), and a Request column showing engagements created or Not created notes" />
+</Frame>
+
+<Note>
+The scheduled fetch runs where HigherOrder has enabled it for your deployment; the **Jira Fetch** button works either way. Both follow the **Engagement request tracker** switch under Tenant Settings → Notifications: with the tracker off, tickets are stored but not acted on.
+</Note>
+
+### Service-desk forms
+
+Tickets in a Jira Service Management project are read from the form the requester submitted, not from the ticket's free text.
+
+- The form's answers are mapped to the request's fields — vendor name, domain, product or service, use case, vendor contact, business owner, and department — whatever the form calls them. Values are copied as written, never rephrased.
+- The **use case** is taken only from the passage that says how the vendor will be used. Headings, timing, references to other requests, and asks addressed to the risk team are left out.
+- The ticket's summary, description, and people's comments are read only to fill a vendor name, use case, or business owner the form left empty, or to find an internal business owner when the form names someone outside your organisation.
+- A ticket with no submitted form, or whose form cannot be read, is treated as an ordinary ticket.
+
+### Upload
+
+**Upload** on Inbound Requests takes a ticket export from Jira's Export menu as XML, Excel, or Word. An export with no issue key is refused. The preview shows the issue key, the comments found, the reporter, and the created date. Re-uploading a ticket with new comments extends the existing request. XML and Excel keep each comment's author and date, so they extend most reliably.
+
+## Outputs
+
+### A request, and where it can, an engagement
+
+Every ticket becomes an engagement request, or extends the open request already raised for that ticket key. The engagement is then **created automatically** when the ticket carries three things:
+
+- a **vendor name**,
+- a **business owner** with an email address on one of your organisation's domains, and
+- a **use case in the ticket's own words**. A use case that cannot be traced to wording in the ticket does not count.
+
+The engagement is stamped with the Jira key, named from the ticket, and typed as a product engagement when the ticket names a product and a service engagement otherwise. The request closes as answered by that engagement.
+
+The business owner must be on one of the domains your tenant allows; someone outside them is dropped, and the request says so. The ticket's reporter is kept as business owner when the ticket names them.
+
+**Who owns the engagement:** the person who uploaded the ticket; for a fetched ticket, the administrator who connected Jira, until it is reassigned; or the person who completes the request by hand.
+
+### What each ticket became
+
+The Requests tab shows *Jira* as the source, and under each request's status, the outcome:
+
+| Note | Meaning |
+|---|---|
+| *Not created — needs a business owner / the use case / the vendor* | The ticket lacked that detail |
+| *Not created — overlaps ENG-…* | The vendor already has an engagement this one duplicates or overlaps |
+| *Not created — held for TPRM* | A suspected duplicate of another open request |
+| *Not created — no one to create it as* | No user could be named as the engagement's owner |
+
+The same note appears in the Inbound Requests log, with links to the request and the engagement. The request's own page shows either *Became an engagement — Created automatically from the Jira ticket*, with a link to it, or an **Engagement not created yet** card listing what is present and what is missing — for example, "None on a company domain. The ticket named *X*, who is not one of ours."
+
+<Frame caption="The Requests tab: each Jira request says under its status why no engagement was created, with the next action beside it.">
+  <img src="/images/screenshots/engagement-requests-jira-outcomes.png" alt="Engagement Requests list with Jira-sourced rows showing Not created notes and Fill in what's missing or Review overlap actions" />
+</Frame>
+
+### Fill in what's missing
+
+**Fill in what's missing** on the request row opens a drawer that asks only for the fields the ticket lacked — vendor, business owner, use case. **Save and create** saves them and creates the engagement, closing the request. A use case typed here is used as written, and later edits to the ticket do not overwrite it. Creating the engagement needs engagement *manage* permission; without it the button reads **Save** and the details are kept for someone who can.
+
+<Frame caption="Fill in what's missing, asking only for the business owner. This user cannot create engagements, so the button reads Save.">
+  <img src="/images/screenshots/jira-fill-missing.png" alt="Fill in what's missing dialog asking for a business owner email and optional name, with a note about the engagement-manage permission and a Save button" />
+</Frame>
+
+A request held for an overlap offers **Review overlap** in the same place.
+
+### Attachments
+
+Files attached to a **fetched** ticket — including files in a service-desk form's attachment field — are brought into the vendor's documents once the request has a vendor.
+
+- They go through the same checks and analysis as an uploaded document, and appear on the vendor's Documents tab with a paperclip marked *Attached to a Jira ticket*.
+- Accepted types are the same as for upload — PDF, Word, text, Markdown, JSON, XML, Excel, CSV, PNG, and JPEG — up to 50 MB per file.
+- A file the vendor already holds is not added twice. A file later deleted in Jira stays in HigherOrder.
+- An attachment that reads as expired or undated is [held for your decision](/concepts/evidence-validity#documents-that-arrive-without-a-person) before it is analysed.
+- The request's activity records one line per ticket: how many were stored, are waiting for a decision, were already there, were refused, or failed.
+
+### Comments back to the ticket
+
+An engagement that carries a Jira key posts a short comment on that ticket at each milestone. See [Engagements](/engagements#jira-ticket-updates) and the per-milestone switches under [Notifications](/administration/notifications#jira-comments).
+
+## When a ticket changes
+
+- An edit lands on the ticket's **open** request. Once the request is closed, later edits are noted on its activity and nothing else happens — a new need requires a new ticket.
+- Once a request is tied to a vendor record, edits to the ticket do not change the vendor. Before that, an edit that names a different vendor re-matches it, and the duplicate check is run again.
+
+## Setup
+
+Connect Jira and tick the projects to read under Administration → [Integrations](/administration/integrations#jira). The project list shows every project on the site, with the ones already saved first.
+
+A connection made before ticket fetch existed has to be disconnected and reconnected once.
+
+## Permissions
+
+Viewing requests needs *engagement_request.view*. **Jira Fetch**, **Upload**, and **Fill in what's missing** need *engagement_request.manage*; creating the engagement from the drawer also needs engagement *manage*.
+
+## Limitations
+
+- **One-way.** HigherOrder reads tickets and attachments and adds comments. It does not create, transition, assign, or edit tickets.
+- **Jira Cloud.** The connection is made through Atlassian's cloud sign-in.
+- **A closed request does not reopen** when its ticket is edited.
+- **Attachments come from fetched tickets only.** An uploaded export carries no files.
+- **An export that holds several issues** is read for the first issue only, and the preview says so.
+- **Service-desk tickets are read in the background** after **Jira Fetch** is pressed, so the banner's counts cover ordinary tickets only.
+- **With no allowed domains set for the tenant**, no business owner qualifies and no engagement is created automatically.

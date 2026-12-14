@@ -23,7 +23,7 @@ Six integrations are wired end to end:
 | **OneDrive for Business** | App-only (shares the Microsoft 365 connection) | Sync vendor documents from specific users' OneDrive accounts — per-account grants, optionally scoped to folders — into the same pipeline |
 | **Google Drive** | OAuth 2.0 (customer's own Google OAuth client) | Sync vendor documents from selected Drive folders — My Drive, shared folders, and shared drives — into the same pipeline |
 | **Dropbox** | OAuth 2.0 (PKCE) | Scan Dropbox for contract files matching configured keywords and file types; index them into the Contracts inventory |
-| **Jira** | OAuth 2.0 (PKCE) | Sync selected Jira projects for SLA compliance and ticket-velocity metrics; bring tickets in as engagement requests; post engagement milestones as comments on the ticket an engagement came from |
+| **Jira** | OAuth 2.0 (PKCE) | Sync selected Jira projects for SLA compliance and ticket-velocity metrics; bring tickets and their attachments in as engagement requests; post engagement milestones as comments on the ticket an engagement came from |
 | **Freshdesk** | API Key | Monitor selected Freshdesk support groups; track group-level SLA compliance and ticket metrics |
 
 Each integration has a per-connector status card showing the current health, last sync time, and edit/disconnect controls.
@@ -172,8 +172,8 @@ Matching files appear as documents in the Contracts inventory and are queued thr
 **Purpose.** Jira does three things once connected:
 
 - **Metrics** — syncs the selected projects and calculates SLA compliance and ticket-velocity metrics per project, used for vendor operational-risk signals.
-- **Ticket intake** — tickets in the selected projects become [engagement requests](/engagement-requests), fetched once a day.
-- **Ticket comments** — an engagement created from an uploaded Jira ticket reports its milestones back to that ticket as comments.
+- **Ticket intake** — tickets in the selected projects become [engagement requests](/engagement-requests), fetched every 15 minutes and on demand, with their attachments. See [Jira Intake](/jira-intake).
+- **Ticket comments** — an engagement created from a Jira ticket reports its milestones back to that ticket as comments.
 
 ### Setup
 
@@ -185,7 +185,7 @@ Matching files appear as documents in the Contracts inventory and are queued thr
     In HigherOrder, click **Add Jira**, paste the credentials, and complete the OAuth flow.
   </Step>
   <Step title="Configure">
-    Pick the **Projects** to sync from a checklist populated live from your Jira instance, set the **Sync Schedule** for metrics (Manual / Daily / Weekly), and toggle **SLA Tracking** on if you want per-project SLA metrics. The same project selection decides which tickets the daily fetch reads.
+    Pick the **Projects** to sync from a checklist of every project on your Jira site — in a scrolling list, with the ones already saved first — set the **Sync Schedule** for metrics (Manual / Daily / Weekly), and toggle **SLA Tracking** on if you want per-project SLA metrics. The same project selection decides which tickets the ticket fetch reads.
   </Step>
   <Step title="Verify">
     **Test Connection** confirms the credentials. **Calculate Metrics** runs the metric pipeline against synced issues on demand. The dialog shows the connected **Jira Site** and a **Ticket Fetch** line.
@@ -194,18 +194,13 @@ Matching files appear as documents in the Contracts inventory and are queued thr
 
 ### Ticket intake
 
-A Jira ticket reaches HigherOrder in one of two ways:
+Tickets in the selected projects are fetched every 15 minutes, and on demand with **Jira Fetch** on Engagement Requests → Inbound Requests. Service-desk tickets are read from their submitted form answers. A ticket export can also be uploaded by hand, which needs no Jira connection. What a ticket becomes, what it needs to create its engagement, and how its attachments come in are covered in [Jira Intake](/jira-intake).
 
-- **Upload a ticket export.** On Engagement Requests → **Inbound Requests**, the upload dialog takes a Jira ticket export (XML, Excel, or Word) and runs it through the same pipeline as a forwarded email. This needs no Jira connection.
-- **Daily ticket fetch.** Once a day, tickets created or changed in the past week in the selected projects become inbound requests. A ticket with every detail present creates its engagement automatically, owned by the admin who connected Jira until it is reassigned; one with something missing stays an open request; one that overlaps an engagement the vendor already has is held for the risk team. The fetch is off until it is enabled by HigherOrder for your deployment.
-
-The **Ticket Fetch** line in the Jira dialog reports the last run: when it ran and how many tickets it brought in, any projects skipped or tickets that could not be read, why a run was skipped (for example, no projects selected), or why it failed. *Not run yet* means no fetch has run for the tenant.
-
-See [Engagement Requests](/engagement-requests) for what happens to a ticket after it arrives.
+The **Ticket Fetch** line in the Jira dialog reports the last run: when it ran and how many tickets it brought in, any projects skipped or tickets that could not be read, whether there is more to fetch, why a run was skipped (for example, no projects selected), or why it failed. *Not run yet* means no fetch has run for the tenant.
 
 ### Ticket comments
 
-An engagement created from an uploaded Jira ticket posts a short comment on that ticket at each milestone — intake submitted, classified, assessment sent, assessment submitted, review complete, extension requested and decided, and completed. HigherOrder only comments; it never creates or changes a ticket. Comments post for any tenant with Jira connected, and each milestone has its own **Jira** switch under [Administration → Notifications](/administration/notifications#jira-comments), where the activity trail also lists every comment posted or refused.
+An engagement created from a Jira ticket — uploaded or fetched — posts a short comment on that ticket at each milestone — intake submitted, classified, assessment sent, assessment submitted, review complete, extension requested and decided, and completed. HigherOrder only comments; it never creates or changes a ticket. Comments post for any tenant with Jira connected, and each milestone has its own **Jira** switch under [Administration → Notifications](/administration/notifications#jira-comments), where the activity trail also lists every comment posted or refused.
 
 <Note>
 **Connected Jira before ticket fetch and comments were available?** Disconnect and reconnect it once. The reconnect grants the comment permission (`write:jira-work`, which must also be added to the OAuth app) and lets the connection renew itself without a new sign-in.
@@ -239,7 +234,7 @@ For Dropbox, Jira metrics, and Freshdesk, the connector scheduler ticks every 30
 - OneDrive covers OneDrive for Business only — consumer OneDrive (`onedrive.live.com`) is out of scope. Each account needs its own one-time read grant, and a OneDrive that the user has never opened may not exist yet (OneDrive is provisioned on first use).
 - Google Drive's consent screen shows read access to the whole Drive (that is how Google's read-only scope works); HigherOrder reads only the selected folders, and the setup guide explains the wording. Very large Google-native files can exceed Google's export limit and are skipped with a reason in the sync report.
 - Dropbox indexes files it can see with the OAuth token's scope; files outside that scope are invisible.
-- Freshdesk sync is read-only. In Jira, HigherOrder reads projects and tickets and adds comments to the ticket an engagement was uploaded from; it does not create, transition, or edit tickets.
-- The daily Jira ticket fetch runs only where HigherOrder has enabled it for the deployment, and reads tickets created or changed in the past week.
+- Freshdesk sync is read-only. In Jira, HigherOrder reads projects and tickets and reads their attachments, and adds comments to the ticket an engagement came from; it does not create, transition, or edit tickets.
+- The scheduled Jira ticket fetch runs only where HigherOrder has enabled it for the deployment; the **Jira Fetch** button works either way.
 - Access-token refresh is automatic for OAuth connectors; if a refresh fails (revoked scope, expired grant), the connector moves to **Failed** and requires re-authorization from the setup dialog.
 - The connector catalog contains placeholders for **Salesforce** and **Vanta** — these do not yet have a working setup flow.

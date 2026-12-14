@@ -66,6 +66,7 @@
               "vendor-risk/questionnaire-templates",
               "vendor-risk/contract-standards",
               "vendor-risk/trust-center",
+              "vendor-risk/insurance",
               "vendor-risk/policy-watch"
             ]
           },
@@ -111,6 +112,7 @@
             "pages": [
               "engagements",
               "engagement-requests",
+              "jira-intake",
               "outsourcing-risk",
               "sla-performance"
             ]
@@ -141,6 +143,7 @@
           {
             "group": "Releases",
             "pages": [
+              "changelog/2026-12",
               "changelog/2026-11",
               "changelog/2026-10",
               "changelog/2026-09",

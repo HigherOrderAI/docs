@@ -45,6 +45,8 @@ The **Assessment launch mode** tenant setting (Administration → Tenant Setting
 
 Assessments launched from an [engagement](/engagements#stage-4-run-the-assessments) skip the dialog above. The engagement's plan selects the questionnaires, and TPRM reviews the planned scope in a launch dialog before anything is sent — nothing launches on its own when the Service Risk Profile is submitted. The launch needs a **justification**, which is recorded in the engagement history; this applies to the pre-onboarding questionnaire and to a post-onboarding assessment alike.
 
+Both launch dialogs have an optional **Documents** row. Files added there go into the new assessment's Common documents exactly as [Upload evidence](#your-teams-own-evidence) does — up to 10 files of 10 MB each — and the vendor sees them as added by your organisation. They go to vendor questionnaires only, not to internal checklists. Where the questionnaire has **Pre-fill answers from the vendor's existing documents** switched on, the launch also brings in the vendor's documents already on file — see [Pre-fill from documents on file](#pre-fill-from-documents-on-file).
+
 ## Assessment states
 
 | State | Meaning |
@@ -141,7 +143,7 @@ There is no bulk reject.
 
 ## Documents and validity
 
-The assessment's **Documents** tab has three sections: **Common documents** (uploaded from the vendor portal's home page, applying to every question), **Question evidence by domain** (uploaded against a specific question), and **Additional documents** (the review team's own reference files).
+The assessment's **Documents** tab has three sections: **Common documents** (uploaded by the vendor from the portal's home page, or by your team with **Upload evidence**, and applying to every question), **Question evidence by domain** (uploaded against a specific question), and **Additional documents** (the review team's own reference files).
 
 Each vendor document row names the document by its own type — read from the document, not from the checklist slot it was filed under — and carries a validity chip computed from the document's own dates and the tenant's evidence policy:
 
@@ -163,6 +165,44 @@ For the rules behind the chips — validity months, grace, bridge letters, and w
 <Frame caption="The Documents tab of an assessment: validity chips on the vendor's documents, and the Additional documents section.">
   <img src="/images/screenshots/assessment-documents-validity.png" alt="Assessment Documents tab with validity chips and Additional documents" />
 </Frame>
+
+### Your team's own evidence
+
+The review team can put evidence on an assessment the way the vendor does — useful when you already hold the vendor's SOC 2 report, or received a document by email.
+
+- **Upload evidence** on the Common documents card takes up to 10 files (PDF, Word, Excel, images; 10 MB each). Each is read and matched against every question in the assessment, the same way as a vendor upload, and its row shows the matching progress and how many questions it matched.
+- **Add evidence to this question**, in a question's detail pane, attaches a file to that one question. It is not offered on an approved question, which keeps the evidence it was decided on.
+- **The vendor sees these files** in the portal's Documents and on the question, marked *Added by* your organisation's name. The person who uploaded is recorded on your side only.
+- **A file that is already on the assessment is refused**, whichever side sent it first.
+- **Questions about the file come to your team, not the vendor.** A file naming a different company, or one that reads as expired or undated, is held at the top of Common documents under *Uploaded by your team* with the same choices the vendor gets — *Same company — use it*, a related company's document, *Wrong file — remove*; or *Use it anyway…* with a reason, or *Remove*. The vendor is not shown the held file.
+- Uploads stop once the assessment is completed or expired.
+
+Anyone who can act on the assessment can upload.
+
+#### Kept for the record
+
+On a questionnaire where **TPRM team can answer for the vendor** is off, a file your team adds to Common documents is **kept for the record**: stored with the assessment, shown to the vendor as *Shared for reference — not matched to questions*, and not used to draft answers, reach verdicts, or check controls. Its row reads "Kept for the record — not matched against the questions". A file attached to a single question is still matched. If the vendor later uploads the identical file, it becomes the vendor's document and is matched as usual.
+
+### Answering for the vendor
+
+Where the questionnaire has **TPRM team can answer for the vendor** switched on (see [Questionnaire Templates](/vendor-risk/questionnaire-templates#team-answers-and-pre-fill)), a reviewer can approve a question the vendor has not answered by choosing the answer.
+
+- **Approve** on an unanswered question opens *Approve with which answer?* — Yes / No, the question's options, or a text box, according to the question type. The answer chosen is saved as the question's answer and approved in one step.
+- **A note is required when your team has no evidence of its own on the question**, saying what the answer is based on.
+- **An early read from your documents.** When your team's documents support an answer to a question the vendor has not reached, the row says so — "Your documents support *Yes*" — and the picker opens with that answer selected. The agent's reasoning is shown only when every file it read for the question was your team's. Other unanswered questions still read *Waiting on the vendor*.
+- **Undo** returns the question to review; Approve then reopens the picker so the answer can be changed.
+- **The vendor** answers as normal until the question is approved. After that the portal shows the answer as approved by the customer and no longer lets it be changed.
+
+### Pre-fill from documents on file
+
+Where the questionnaire has **Pre-fill answers from the vendor's existing documents** switched on, launching an assessment from an engagement links documents your tenant already holds for the vendor to the new assessment, and runs them through the same matching as any upload. The vendor opens the portal to find answers already suggested and confirms or changes each one — nothing is submitted on the vendor's behalf.
+
+- **What is picked:** the vendor's current reports first, then certificates, then policies — the newest of each type, one document per type. A type already attached in the launch dialog is not picked again.
+- **What is left out:** contracts, questionnaires, unclassified files, SOC bridge letters, and expired or undated documents that the [Evidence policy](/concepts/evidence-validity) would not accept without asking.
+- **Product fit:** reports and certificates are read to check they cover the product the engagement is for before they are used.
+- Each linked document keeps its original uploader. Documents your tenant holds show to the vendor as added by your organisation.
+
+Pre-fill is skipped when the engagement names no product. It runs in the background after launch.
 
 ### Additional documents
 
@@ -229,6 +269,8 @@ The **Participants** tab shows everyone the vendor has invited into the assessme
 
 ## Limitations
 
+- An answer your team chose for the vendor is displayed like any other answer; the workbench and reports do not mark it as the team's.
+- **TPRM team can answer** and **Pre-fill** take effect on assessments launched after the setting is saved. Pre-fill reads at most 50 documents per launch.
 - Bulk approval covers approvals only; rejections are per question.
 - Scope withdrawal works at the domain/sub-domain level — individual questions cannot be withdrawn, since a half-removed domain would keep full scoring weight while being judged on a fragment.
 - Reviewers cannot edit the expected answer or the agent's list of points not covered. Disagreement is handled by messaging the vendor or raising a finding.

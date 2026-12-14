@@ -146,8 +146,62 @@ A vendor can ask for more time on a finding directly from the Vendor Portal. Bec
 
 The finding shows which stage a pending request is at ("Extension — awaiting Business Owner" / "awaiting Business Head"), and the request card records the endorsement note and endorser alongside the final decision.
 
+## Risk acceptance on an overdue finding
+
+When a finding on an engagement has passed its agreed closure date and the vendor will not or cannot close it, the TPRM team can ask the business to accept the risk. The business decides in the same two stages as an extension request, and a **Risk Acceptance Form** records the outcome.
+
+The **agreed closure date** is the finding's due date, or a later date granted by an approved extension.
+
+<Steps>
+  <Step title="TPRM requests">
+    On the engagement's **Findings** tab, **Request risk acceptance…** appears on a finding that is open, past its agreed closure date, has never had a risk acceptance requested, and has no extension or risk acceptance already waiting on the business. It needs engagement *manage* permission.
+
+    The dialog shows the agreed closure date, how long the finding is overdue, and who will decide, and takes four entries of up to 2,000 characters each: the risk description (*Identified deficiency / vulnerability / exception*), *Remediation strategy*, *Assessor comment*, and *Review and Results*. They are pre-filled from the finding and the vendor's answer. All four are required and cannot be changed once sent. **Send to Business Owner** submits it; the finding stays overdue, and its status does not change, until the business decides.
+  </Step>
+  <Step title="The Business Owner decides first">
+    A business contact on the engagement opens the request on the **Business Owner Review** tab, beside an AI-drafted business-impact brief, and chooses one of:
+
+    - **Accept the risk until a date** — a date after today.
+    - **Accept the risk for good** — for a control that will not be fixed.
+    - **Reject** — the finding stays overdue. A rejection is final.
+
+    A note is required. Accepting changes nothing yet; it sends the request to the Business Head.
+  </Step>
+  <Step title="The Business Head makes the final decision">
+    On the **Business Head Review** tab the engagement's Business Head accepts or rejects, with a required note.
+
+    - **Accepted until a date** — the finding's due date moves to that date and the finding stays open.
+    - **Accepted for good** — the finding is closed as risk accepted, and the engagement's completion check runs.
+    - **Rejected** — nothing changes and the finding stays overdue.
+
+    If the date the Business Owner chose has already passed by the time the Business Head opens the request, it can only be rejected.
+  </Step>
+</Steps>
+
+**When nobody could decide.** A request needs a business contact who can sign in and a named Business Head on the engagement. When either is missing, the button opens **Who decides this risk acceptance?**, where both are picked from existing users and saved to the engagement's contacts; the request form follows.
+
+**Where it shows.** The finding's row on the Findings tab carries the state — *Risk acceptance — awaiting Business Owner*, *awaiting Business Head*, *Risk accepted till date*, *Risk accepted — won't be fixed*, or *Risk acceptance rejected — still overdue* — and the finding page's Approvals card keeps the trail of who requested and who decided, with dates and notes. While a risk acceptance or an extension request is waiting on the business, the finding's target date is locked.
+
+**Vendor Risk → Risk Acceptance** lists every risk acceptance in the tenant, filterable by state (Awaiting Business Owner, Awaiting Business Head, Accepted, Rejected, Closed before a decision) and sortable by finding, vendor and engagement, criticality, state, and accepted-till date.
+
+<Frame caption="The Risk Acceptance page: one accepted for good, one accepted until a date, each with its form.">
+  <img src="/images/screenshots/risk-acceptance-page.png" alt="Risk Acceptance page listing two accepted requests with finding, vendor and engagement, criticality, state, accepted-till, and a Download button" />
+</Frame>
+
+<Frame caption="The engagement's Findings tab: a finding closed as risk accepted, with its form.">
+  <img src="/images/screenshots/engagement-findings-risk-acceptance.png" alt="Engagement Findings tab showing a finding with a Risk accepted, won't be fixed chip and a Download form button" />
+</Frame>
+
+**The Risk Acceptance Form** is a PDF available once the Business Head has accepted: the deficiency, the requirement, the review and results, the Business Owner's justification, and an approvals block naming who prepared, reviewed, and approved it, the date, the accepted-till date, and the Business Head's note. Download it from the finding's chip on the Findings tab, the finding page, the Risk Acceptance page, or the link in the approval mail. The names are printed on the form; it is not an electronic signature.
+
+**Mails.** Three rules under [Administration → Notifications](/administration/notifications) cover the request and the two decisions. The vendor is not told a risk acceptance was requested or rejected; it is told of an approval, for a finding raised on an assessment. In the weekly *Remediation date missed* mail, a finding with a request pending is tagged — "Risk acceptance waiting for your decision" for the person who has to decide — and [My Work](/my-work) shows the TPRM team the requests still with the business, with a drafted nudge.
+
+A risk acceptance differs from a vendor extension request in who starts it (TPRM, not the vendor), who sets the date (the Business Owner, not the vendor), and in leaving the finding's status alone while it is pending.
+
 ## Limitations
 
+- **One risk acceptance request per finding, ever.** A rejection is final, and when an accepted-until date passes the finding is overdue again with no second request available.
+- The Risk Acceptance Form prints text outside the Latin alphabet as "?".
 - Bulk actions are not yet supported — assignment and status changes are per-finding.
 - SLA breach findings are raised by hand, one per reading; a missed target does not create a finding by itself.
 - Long-running is a fixed threshold (open 30+ days). This is not currently configurable per tenant.

@@ -1,0 +1,50 @@
+---
+title: "December 2026"
+description: "Jira intake with forms and attachments, held documents, document type correction, team answers, pre-fill from documents on file"
+---
+December so far is about documents and tickets that arrive without anyone watching. **Jira intake** now fetches every 15 minutes and on demand, reads service-desk form answers, brings ticket attachments into the vendor's documents, and says on each request what the ticket became or what it lacked. A fetched document that reads as expired or undated is **held for your decision** instead of being refused. A person can **correct a document's type**, and large uploads go through in batches with an outcome per file. On assessments, a questionnaire can let the **review team answer for the vendor** and **pre-fill** a new assessment from the vendor's documents already on file.
+
+## Week of Dec 14
+
+### Improved
+- **Team documents kept for the record** — on a questionnaire where the review team cannot answer for the vendor, a file the team adds to an assessment's Common documents is kept for the record: stored with the assessment and shown to the vendor as shared for reference, but not matched against the questions or used to reach a verdict. A file attached to one question is still matched. See [Vendor Assessments](/vendor-risk/assessments#kept-for-the-record)
+- **An early read from your documents** — where the team can answer, an unanswered question that your team's documents already support says so on its row — "Your documents support *Yes*" — while other unanswered questions still read *Waiting on the vendor*
+
+## Week of Dec 7
+
+### New
+- **TPRM team can answer for the vendor** — a new questionnaire setting, off by default. With it on, **Approve** on a question the vendor has not answered asks which answer to approve with, and saves and approves it in one step. A note is required when your team has no evidence of its own on the question. **Undo** reopens the choice. See [Vendor Assessments](/vendor-risk/assessments#answering-for-the-vendor)
+- **Pre-fill from documents on file** — a second questionnaire setting, off by default. When an engagement launches an assessment, the vendor's current reports, certificates, and policies that your tenant already holds are linked to it and matched against the questions, so the vendor opens the portal to answers already suggested and confirms or changes them. Reports and certificates are checked for the engagement's product first. The launch dialogs also take optional files of your own. See [Vendor Assessments](/vendor-risk/assessments#pre-fill-from-documents-on-file)
+- **Jira service-desk forms** — a ticket in a Jira Service Management project is read from the form the requester submitted, whatever the form's fields are called. The use case is taken only from the passage that says how the vendor will be used; the ticket's description and comments fill in a vendor, use case, or business owner the form left out. See [Jira Intake](/jira-intake#service-desk-forms)
+- **Jira ticket attachments** — files attached to a fetched Jira ticket, including a form's attachment field, are brought into the vendor's documents and analysed like an upload. They carry a paperclip on the Documents tab, and the request's activity records what came in
+- **Vendor company details** — the vendor page's Overview opens with a summary card: location and phone on one line, **Details** for the address, PIN / postal code, and phone, and the vendor note clamped to two lines. Administrators can edit the details; the monthly supplier-list import and engagement intake fill them where empty. See [Vendor Inventory](/vendor-risk/inventory#vendor-profile)
+
+### Improved
+- **Pasted-link documents are held too** — a document fetched from a pasted URL that reads as expired or undated is held for your decision, like trust-center and website documents, where it used to be rejected
+- **What the expiry was counted from** — a held document, and one accepted with **Use anyway**, shows whether its expiry is a date printed on the document or was worked out — "Revised *date* + 12 months" — along with who accepted it and why
+- The Jira dialog under Integrations lists every project on the site in a scrolling list, with saved projects first; it showed only the first few
+- A business owner who is also the Jira ticket's reporter is kept as the business owner instead of being dropped
+- When the review team approves an answer it chose itself without writing a note, the note recorded is a plain "Approved"
+
+## Week of Nov 30
+
+### New
+- **Jira Fetch, and a 15-minute schedule** — **Jira Fetch** on Engagement Requests → Inbound Requests brings in new and changed tickets on demand, and the scheduled fetch runs every 15 minutes where it used to run once a day. A banner reports what came in, what was already up to date, and anything that could not be read, with a plain reason when the fetch cannot run. See [Jira Intake](/jira-intake)
+- **What each Jira ticket became** — a request raised from a ticket shows the outcome under its status on the Requests tab, on the request's page, and in the Inbound log: the engagement it created, or why none was — *needs a business owner*, *needs the use case*, *overlaps ENG-…*. **Fill in what's missing** asks only for the missing details and creates the engagement
+- **Uploaded Jira tickets create their engagement** — a ticket uploaded as an export now creates its engagement automatically when it names the vendor, the business owner, and the use case, as a fetched ticket does. Naming the consuming entity is no longer required
+- **Held documents** — a document fetched from a vendor's trust center or website that reads as expired or undated is held for your decision. A strip on the vendor's Documents tab opens the list; **Use anyway…** takes a reason and sends the document for analysis, **Remove** rejects it, and several can be decided at once. Until then the document is not analysed. The owner of the vendor's latest engagement sees a row on My Work. See [Evidence validity](/concepts/evidence-validity#documents-that-arrive-without-a-person)
+- **Change a document's type** — the type on each document card on the vendor's Documents tab is a link. Picking a new type shows what will change — the new expiry, the analysis that will run, and how many more assessment questions the document will be checked against — before it is saved. A document stored as Other can instead be given a label. See [Evidence validity](/concepts/evidence-validity#correcting-the-type)
+- **Search box on every list** — Vendor Inventory, Vendor Assessments, Engagements, Engagement Requests, and Intake Requests have the same search box in the same place, in the table header beside Filter. My Work has it in its heading row
+
+### Improved
+- **Upload any number of documents** — a large selection is sent in batches of up to 10 files, and the dialog reports each file's own outcome: added, already uploaded, rejected, or not added. A file whose contents do not match its extension is refused by itself and the rest go through. Before, a selection of more than 10 files failed with an unhelpful error
+- A SOC 2 report whose type was corrected, or that was filed under another slot, is now counted on the assessment questions that take a SOC 2 report as evidence
+- Editing a Jira ticket updates its open request. HigherOrder's own comments and status changes on the ticket no longer count as edits
+- The scheduled Jira fetch reads only what changed since its last run, and re-reads the full week once a day and after any failed run
+- A VAPT report whose analysis never ran, or stopped with an error, shows a card saying so with **Run analysis** or **Run again**
+- A file sent through a typed upload button that reads as another type is filed under what it is, and a notice says so
+- Analysis badges on the vendor's Documents tab update without a reload while the vendor is processing
+- An `.xls` file whose contents are an `.xlsx` workbook is accepted and read
+
+### Fixed
+- Dashes and accented characters in an uploaded CSV file are read correctly

@@ -12,7 +12,7 @@ description: "The tracker that turns inbound signals — PSR mail, new-vendor ma
 ## What it does
 
 - Reads inbound mail on the tenant's intake alias — PSR notifications and new-vendor mail — and raises one request per supplier, matched against the vendor inventory.
-- Reads Jira tickets — uploaded as an export, or fetched daily from the connected Jira projects — through the same pipeline, and creates the engagement itself when a fetched ticket carries every detail.
+- Reads Jira tickets — uploaded as an export, or fetched from the connected Jira projects — through the same pipeline, and creates the engagement itself when a ticket names the vendor, the business owner, and the use case. See [Jira Intake](/jira-intake).
 - Raises requests from the **Monthly Dump** — the month's supplier list — and onboards the suppliers that need no question as Category 2 engagements with nobody emailed.
 - Runs the quarterly business note and the on-hold note sweeps from the page header.
 - Assigns every new request a **TPRM owner** automatically — the active analyst with the least open work — and lets managers reassign from the triage drawer.
@@ -23,13 +23,13 @@ description: "The tracker that turns inbound signals — PSR mail, new-vendor ma
 
 Three top-level tabs: **Requests**, **Monthly Dump**, and **Inbound Requests**.
 
-**Requests** carries the tiles (Open, Waiting on Business, Needs Triage, Closed) and the queue, filterable by status — *Open, Waiting on business, Waiting on TPRM, Triage, Stalled, Closed, All* — and by TPRM owner (*All owners, Mine, Unassigned*, or a person with their open-work count). Columns: vendor / engagement, source (*PSR (weekly)*, *New vendor mail*, *Monthly Dump*, *Quarterly note*), reference (a PSR requirement or a supplier number), business SPOC, TPRM owner, follow-ups sent, creation date with age beneath, status, and next action. *All* is ordered newest first; every other tab keeps the triage order, most-chased first. A request the system closed reads *Nobody asked* in the SPOC cell — it owes nobody an assignment.
+**Requests** carries the tiles (Open, Waiting on Business, Needs Triage, Closed) and the queue, filterable by status — *Open, Waiting on business, Waiting on TPRM, Triage, Stalled, Closed, All* — and by TPRM owner (*All owners, Mine, Unassigned*, or a person with their open-work count). Columns: vendor / engagement, source (*PSR (weekly)*, *New vendor mail*, *Jira*, *Monthly Dump*, *Quarterly note*), reference (a PSR requirement or a supplier number), business SPOC, TPRM owner, follow-ups sent, creation date with age beneath, status, and next action. *All* is ordered newest first; every other tab keeps the triage order, most-chased first. A request the system closed reads *Nobody asked* in the SPOC cell — it owes nobody an assignment. A request raised from a Jira ticket shows under its status what the ticket became, or why no engagement was created, with **Fill in what's missing** on the row. A search box in the table header matches the request's reference, vendor, and SPOC.
 
 Opening a row shows the triage drawer: the request's facts, the SPOC picker, the **TPRM Owner** picker (analysts first with their open work, then managers and admins; a hint says whether the owner was set automatically or reassigned, and by whom), the follow-up history, and the activity trail.
 
 **Monthly Dump** shows what each monthly upload did: the engagements it created (vendor and engagement linked), with the supplier's **Created in EBS** date beside the record's creation date here, and the upload runs — file, window, rows, and what each produced — collapsed beneath as the audit trail.
 
-**Inbound Requests** is the log of every email the intake alias received and every Jira ticket uploaded or fetched, and what the tracker did with each. Open a row to see where it stopped.
+**Inbound Requests** is the log of every email the intake alias received and every Jira ticket uploaded or fetched, and what the tracker did with each. Open a row to see where it stopped. **Jira Fetch**, beside Upload, brings in new and changed tickets on demand.
 
 ## Inbound requests
 
@@ -40,23 +40,17 @@ Mail reaches the tracker on the intake alias. A new-vendor thread is recognised 
 - **Email** — a saved thread as `.eml`, PDF, or text. `.eml` is preferred: it keeps the real dates and sender, and is decoded the same way as mail received on the alias.
 - **Jira ticket** — a ticket export from Jira's Export menu, as XML, Excel, or Word. An export with no issue key is refused. The preview shows the issue key, the comments found, the reporter, and the created date, and warns when a Word export could not separate the comments. Re-uploading a ticket with new comments extends the existing request instead of raising a new one; XML and Excel keep each comment's author and date, so they extend most reliably.
 
-Uploaded rows are badged *Uploaded* or *Jira ticket* in the log.
+Uploaded rows are badged *Uploaded* or *Jira ticket* in the log; fetched tickets are badged *Jira (fetched)*.
 
-### Daily Jira ticket fetch
+### Jira tickets
 
-Once a day, tickets created or changed in the past week in the projects ticked in the Jira dialog under [Integrations](/administration/integrations) become inbound requests, labelled *Jira (daily fetch)* in the log. What happens next depends on the ticket:
+Tickets in the projects ticked in the Jira dialog under [Integrations](/administration/integrations) are fetched every 15 minutes and whenever someone presses **Jira Fetch**. What happens next depends on the ticket:
 
-- A ticket with every detail the intake form needs **creates its engagement automatically**, with the Jira key stamped on the engagement. It is owned by the administrator who connected Jira until reassigned, and the request closes as answered by that engagement.
-- A ticket with something missing stays an **open request** for a person to complete.
+- A ticket that names the vendor, a business owner on one of your domains, and the use case **creates its engagement automatically**, with the Jira key stamped on the engagement, and the request closes as answered by that engagement.
+- A ticket with something missing stays an **open request**. The request says what is missing, and **Fill in what's missing** takes the missing details and creates the engagement.
 - A ticket that duplicates or overlaps an engagement the vendor already has is **held for TPRM**.
 
-A ticket already brought in — by fetch or by upload — is not fetched again until it changes. The Jira dialog shows the connected site and a **Ticket Fetch** line with the last run, how many tickets it brought in, or why it failed.
-
-<Note>
-The daily fetch is off until it is enabled for your deployment, and it follows the **Engagement request tracker** switch. A Jira connection made before the fetch existed has to be disconnected and reconnected once.
-</Note>
-
-An engagement created from a Jira ticket reports its milestones back to the ticket as comments — see [Engagements](/engagements#jira-ticket-updates).
+An engagement created from a Jira ticket reports its milestones back to the ticket as comments. Service-desk form tickets, ticket attachments, what counts as a change to a ticket, and the full list of outcomes are covered in [Jira Intake](/jira-intake).
 
 ## Monthly Dump
 
@@ -95,11 +89,10 @@ Every new request, from any source, is assigned to the active analyst with the l
 
 ## Permissions
 
-Viewing the tracker needs *engagement_request.view*; running sweeps, uploading the Monthly Dump, an email, or a Jira ticket, triaging, and reassigning need *engagement_request.manage*.
+Viewing the tracker needs *engagement_request.view*; running sweeps, uploading the Monthly Dump, an email, or a Jira ticket, fetching from Jira, triaging, and reassigning need *engagement_request.manage*.
 
 ## Limitations
 
 - The analyst pool for automatic assignment is every active user with the *User* access level; managers and admins are excluded.
-- A Jira export that holds several issues is read for the first issue only, and the preview says so.
 - The Monthly Dump rule tree and the Category 2 SRP profile are tenant-specific configuration; a tenant whose SRP form does not fit the standard profile gets a vendor record only for those suppliers, and the preview says so.
 - A supplier held back for a person is never recorded as a request until a person looks at it.
